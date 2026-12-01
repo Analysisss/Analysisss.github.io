@@ -171,6 +171,7 @@
       $('matrix-filters').textContent = active.length ? `筛选 (${active.length})` : '筛选';
     }
     $('export').disabled = !selected.records.length;
+    $('export-pdf').disabled = !selected.records.length;
     if (!selected.records.length) $('content').innerHTML = '<div class="empty">这个范围里还没有题目。<br>试试调整筛选，或记下今天的一道题。</div>';
     else if (view === 'problems') $('content').innerHTML = table(selected.problems, selected.records);
     else if (view === 'log') {
@@ -506,6 +507,11 @@
     try { const r = collect(); r.id ||= crypto.randomUUID(); download(C.markdown(r), r.id + '.md'); $('editor-message').textContent = '已下载。将文件放入 daily/journal/，重新构建后就会显示。'; } catch (e) { $('editor-message').textContent = e.message; }
   };
   $('export').onclick = () => download(C.exportMarkdown(lightingData(filters()), filters(), $('export-mode').value), `${$('collection').value || '刷题记录'}-${C.today()}.md`);
+  $('export-pdf').onclick = () => {
+    const mode = $('export-mode').value === 'outline' ? 'full' : $('export-mode').value;
+    JournalPrint.printMarkdown($('collection').value || '刷题记录', C.exportMarkdown(lightingData(filters()), filters(), mode), $('pdf-columns').value);
+    message('已打开打印窗口：选择“另存为 PDF”或打印机；A4、缩放 100%，关闭页眉和页脚更紧凑。PDF 默认包含完整题解。');
+  };
   filterFields.forEach(k => $(k).addEventListener(k === 'query' ? 'input' : 'change', render));
   $('reset').onclick = () => { filterFields.forEach(k => { $(k).value = k === 'sort' ? 'desc' : ''; }); render(); };
   for (const id of ['status', 'edit-status']) $(id).innerHTML = (id === 'status' ? '<option value="">全部状态</option>' : '') + Object.entries(C.statuses).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');

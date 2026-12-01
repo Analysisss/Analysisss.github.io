@@ -90,6 +90,10 @@
   $('refresh-problems').onclick = async () => { try { data=(await getData()).data; choices(); list(); render(); status('引用已更新，讲解草稿保持不变'); } catch(e) { status(e.message); } };
   $('save-note').onclick=save;
   $('copy-note').onclick=()=>JournalCopy.write('# '+$('note-title').value+'\n\n'+JournalNotes.expand($('note-body').value,data), $('copy-note'));
+  $('export-pdf').onclick=()=>{
+    JournalPrint.printMarkdown($('note-title').value || '算法笔记', '# '+$('note-title').value+'\n\n'+JournalNotes.expand($('note-body').value,data), $('pdf-columns').value);
+    status('已打开打印窗口：选择“另存为 PDF”或打印机。建议 A4、缩放 100%、关闭页眉和页脚。');
+  };
   $('note-preview').addEventListener('click', event => { const button = event.target.closest('[data-copy-problem]'); if (!button) return; const block = JournalNotes.blocks($('note-body').value,data).find(b => b.problem?.id === button.dataset.copyProblem); if (block) JournalCopy.write(JournalCopy.problem(block.problem,block.record),button); });
   $('export-note').onclick=()=>download('# '+$('note-title').value+'\n\n'+JournalNotes.expand($('note-body').value,data),'');
   $('source-note').onclick=()=> { const n=collect(); download('---\nalgorithm_note: 1\nnote_id: '+JSON.stringify(n.id || crypto.randomUUID())+'\ntitle: '+JSON.stringify(n.title)+'\nupdated_at: '+JSON.stringify(new Date().toISOString())+'\n---\n\n'+n.body,'-引用源文'); };

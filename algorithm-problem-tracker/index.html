@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="./vendor/katex/katex.min.css">
   <link rel="stylesheet" href="./journal-writing.css">
   <script defer src="./kramed.min.js"></script><script defer src="./vendor/katex/katex.min.js"></script><script defer src="./journal-markdown.js"></script><script defer src="./journal-copy.js"></script><script defer src="./journal-core.js"></script><script defer src="./journal-matrix.js"></script><script defer src="./journal-review.js"></script><script defer src="./journal-app.js"></script>
-<link rel="stylesheet" href="./journal-find.css"><script defer src="./journal-find.js"></script></head>
+<link rel="stylesheet" href="./journal-find.css"><script defer src="./journal-find.js"></script><script defer src="./journal-print.js"></script></head>
 <body>
 <div class="shell">
   <aside class="sidebar">
@@ -27,7 +27,7 @@
       <label>题型<select id="kind"><option value="">全部题型</option><option value="板子">板子</option><option value="思维">思维</option><option value="进阶">进阶</option><option value="unmarked">未标注</option></select></label>
       <label>排序<select id="sort"><option value="desc">学习时间 · 新到旧</option><option value="asc">学习时间 · 旧到新</option><option value="number">题号顺序</option></select></label><button id="reset" class="text-button">重置</button>
     </section>
-    <div class="result-bar"><span id="result-count"></span><div class="review-toolbar"><select id="light-filter" aria-label="点亮筛选"><option value="">全部题目</option><option value="lit">只看点亮</option><option value="starred">★ 收藏</option><option value="due">◷ 待复习</option></select><span id="review-count" aria-live="polite"></span><button type="button" id="review-settings">复习设置</button><select id="export-mode" aria-label="导出内容"><option value="outline">复习提纲 · 每题一次</option><option value="full">完整题解 · 每题一次</option><option value="history">学习历程 · 保留复习</option></select><button id="export">导出 Markdown ↓</button></div></div>
+    <div class="result-bar"><span id="result-count"></span><div class="review-toolbar"><select id="light-filter" aria-label="点亮筛选"><option value="">全部题目</option><option value="lit">只看点亮</option><option value="starred">★ 收藏</option><option value="due">◷ 待复习</option></select><span id="review-count" aria-live="polite"></span><button type="button" id="review-settings">复习设置</button><select id="export-mode" aria-label="导出内容"><option value="outline">复习提纲 · 每题一次</option><option value="full">完整题解 · 每题一次</option><option value="history">学习历程 · 保留复习</option></select><select id="pdf-columns" aria-label="PDF 排版"><option value="1">A4 紧凑单栏</option><option value="2">A4 紧凑双栏</option></select><button type="button" id="export-pdf">打印 / 导出 PDF</button><button id="export">导出 Markdown ↓</button></div></div>
     <section id="matrix-tools" class="matrix-tools" aria-label="算法表格设置" hidden>
       <span>横向大类 · 纵向小类</span>
       <div><button type="button" id="matrix-filters" aria-expanded="false">筛选</button><label><input type="checkbox" id="matrix-empty">显示未练分类</label>
