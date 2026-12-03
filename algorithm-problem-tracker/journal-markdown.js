@@ -27,7 +27,10 @@
     template.innerHTML = kramed(protectedText, { gfm: true, sanitize: true, breaks: false });
     [...template.content.querySelectorAll('*')].forEach(el => {
       if (!allowed.has(el.tagName)) { el.replaceWith(document.createTextNode(el.textContent)); return; }
-      for (const attr of [...el.attributes]) if (!['href', 'src', 'alt', 'title'].includes(attr.name)) el.removeAttribute(attr.name);
+      for (const attr of [...el.attributes]) {
+        const languageClass = el.tagName === 'CODE' && attr.name === 'class' && /^(?:lang|language)-[a-z0-9_+-]+$/i.test(attr.value);
+        if (!languageClass && !['href', 'src', 'alt', 'title'].includes(attr.name)) el.removeAttribute(attr.name);
+      }
       for (const attr of ['href', 'src']) if (el.hasAttribute(attr)) {
         try {
           if (!['http:', 'https:'].includes(new URL(el.getAttribute(attr), location.href).protocol)) el.removeAttribute(attr);
