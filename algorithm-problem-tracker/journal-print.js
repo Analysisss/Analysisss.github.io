@@ -45,6 +45,22 @@
     const ready = new Promise(resolve => { frame.onload = resolve; });
     frame.srcdoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + esc(name.value) + '</title><link rel="stylesheet" href="' + esc(katex) + '"><link rel="stylesheet" href="' + esc(css) + '"><script src="' + esc(prism) + '"></script></head><body class="' + (Number(columns) === 2 ? 'two-columns' : '') + '"><article>' + JournalMarkdown.render(markdown) + '</article></body></html>';
     preview.append(frame); document.body.append(preview); preview.showModal();
+    const direct = document.createElement('button'); direct.type = 'button'; direct.textContent = '直接下载 PDF'; direct.disabled = true;
+    confirm.before(direct);
+    direct.onclick = async () => {
+      direct.disabled = true; direct.textContent = '正在生成 PDF…';
+      try {
+        if (!frame.contentWindow.html2pdf) await new Promise((resolve, reject) => {
+          const script = frame.contentDocument.createElement('script');
+          script.src = new URL('./vendor/html2pdf/html2pdf.bundle.min.js', location.href).href;
+          script.onload = resolve; script.onerror = () => reject(new Error('PDF 组件加载失败')); frame.contentDocument.head.append(script);
+        });
+        const filename = (name.value.trim() || defaultName()).replace(/[<>:"/\\|?*]/g, '-').replace(/\.pdf$/i, '') + '.pdf';
+        await frame.contentWindow.html2pdf().set(frame.contentWindow.JSON.parse(JSON.stringify({filename, margin:[10,9,10,9],image:{type:'jpeg',quality:0.97},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:794},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['h1','h2','h3','tr','.katex-display']}}))).from(frame.contentDocument.querySelector('article')).save();
+        direct.textContent = '已下载 PDF';
+      } catch (error) { direct.textContent = '下载失败，请重试'; direct.title = error.message; }
+      finally { direct.disabled = false; }
+    };
     const oldTitle = document.title;
     const restoreTitle = () => { document.title = oldTitle; };
     preview.querySelector('.pdf-close').onclick = () => preview.close();
@@ -63,7 +79,7 @@
     await frame.contentDocument.fonts.ready;
     await Promise.all([...frame.contentDocument.images].map(img => img.complete ? Promise.resolve() : new Promise(resolve => { img.onload = img.onerror = resolve; setTimeout(resolve, 5000); })));
     if (active !== preview) return;
-    preview.querySelector('.pdf-loading').hidden = true; confirm.disabled = false;
+    preview.querySelector('.pdf-loading').hidden = true; confirm.disabled = false; direct.disabled = false;
   }
   window.JournalPrint = { printMarkdown, prepareDocument };
 })();
