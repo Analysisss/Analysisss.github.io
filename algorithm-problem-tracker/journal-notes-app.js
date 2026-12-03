@@ -92,7 +92,7 @@
   $('copy-note').onclick=()=>JournalCopy.write('# '+$('note-title').value+'\n\n'+JournalNotes.expand($('note-body').value,data), $('copy-note'));
   $('export-pdf').onclick=()=>{
     JournalPrint.printMarkdown($('note-title').value || '算法笔记', '# '+$('note-title').value+'\n\n'+JournalNotes.expand($('note-body').value,data), $('pdf-columns').value);
-    status('已打开打印窗口：选择“另存为 PDF”或打印机。建议 A4、缩放 100%、关闭页眉和页脚。');
+    status('已打开打印预览：选择“另存为 PDF”或打印机。建议 A4、缩放 100%、关闭页眉和页脚。');
   };
   $('note-preview').addEventListener('click', event => { const button = event.target.closest('[data-copy-problem]'); if (!button) return; const block = JournalNotes.blocks($('note-body').value,data).find(b => b.problem?.id === button.dataset.copyProblem); if (block) JournalCopy.write(JournalCopy.problem(block.problem,block.record),button); });
   $('export-note').onclick=()=>download('# '+$('note-title').value+'\n\n'+JournalNotes.expand($('note-body').value,data),'');

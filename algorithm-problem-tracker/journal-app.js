@@ -510,7 +510,7 @@
   $('export-pdf').onclick = () => {
     const mode = $('export-mode').value === 'outline' ? 'full' : $('export-mode').value;
     JournalPrint.printMarkdown($('collection').value || '刷题记录', C.exportMarkdown(lightingData(filters()), filters(), mode), $('pdf-columns').value);
-    message('已打开打印窗口：选择“另存为 PDF”或打印机；A4、缩放 100%，关闭页眉和页脚更紧凑。PDF 默认包含完整题解。');
+    message('已打开打印预览：选择“另存为 PDF”或打印机；A4、缩放 100%，关闭页眉和页脚更紧凑。PDF 默认包含完整题解。');
   };
   filterFields.forEach(k => $(k).addEventListener(k === 'query' ? 'input' : 'change', render));
   $('reset').onclick = () => { filterFields.forEach(k => { $(k).value = k === 'sort' ? 'desc' : ''; }); render(); };
