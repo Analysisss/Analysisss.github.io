@@ -3,6 +3,36 @@
   let active;
   const defaultName = () => 'algorithm-promlem-notes-' + JournalCore.today();
   const esc = value => String(value || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function renderSolution(body) {
+    const template = document.createElement('template');
+    template.innerHTML = JournalMarkdown.render(body);
+    const headings = [...template.content.querySelectorAll('h1,h2,h3,h4,h5,h6')];
+    const firstLevel = Math.min(...headings.map(heading => Number(heading.tagName[1])));
+    for (const heading of headings) {
+      const replacement = document.createElement('h' + Math.min(6, 4 + Number(heading.tagName[1]) - firstLevel));
+      replacement.append(...heading.childNodes);
+      heading.replaceWith(replacement);
+    }
+    return template.innerHTML;
+  }
+  function renderProblems(title, selected, history) {
+    const groups = new Map(), problems = new Map(selected.problems.map(problem => [problem.id, problem]));
+    const latest = new Map();
+    for (const record of selected.records) {
+      const previous = latest.get(record.problemId);
+      if (!previous || (record.date || '').localeCompare(previous.date || '') > 0 || record.date === previous.date && record.order > previous.order) latest.set(record.problemId, record);
+    }
+    const entries = history ? selected.records : selected.problems.map(problem => latest.get(problem.id));
+    for (const record of entries) {
+      const problem = problems.get(record.problemId);
+      const category = problem.tags[0] || '待分类';
+      if (!groups.has(category)) groups.set(category, []);
+      const link = problem.url ? `<a href="${esc(problem.url)}">${esc(problem.title)}</a>` : esc(problem.title);
+      const details = [problem.tags.slice(1).join(' → '), record.kind || problem.kind, JournalCore.statuses[history ? record.status : problem.status]].filter(Boolean).join(' · ');
+      groups.get(category).push(`<h3>${link}${history && record.date ? ' · ' + esc(record.date) : ''}</h3><p>${esc(details)}</p>${renderSolution([problem.key ? '**关键点** ' + problem.key : '', problem.pitfall ? '**易错点** ' + problem.pitfall : '', record.body].filter(Boolean).join('\n\n'))}`);
+    }
+    return `<h1>${esc(title)}</h1>` + [...groups].map(([category, items]) => `<h2>${esc(category)}</h2>${items.join('')}`).join('');
+  }
   function prepareDocument(doc, prism) {
     for (const code of doc.querySelectorAll('pre code')) {
       const raw = code.className.match(/(?:lang|language)-([\w+-]+)/i)?.[1]?.toLowerCase();
@@ -13,7 +43,7 @@
       }
     }
     const article = doc.querySelector('article');
-    const headings = [...article.querySelectorAll('h2,h3,h4')].filter(el => !el.closest('blockquote'));
+    const headings = [...article.querySelectorAll('h2,h3,h4,h5,h6')].filter(el => !el.closest('blockquote'));
     if (!headings.length) return;
     const toc = doc.createElement('nav'); toc.className = 'print-toc'; toc.setAttribute('aria-label', '目录');
     const title = doc.createElement('strong'); title.className = 'print-toc-title'; title.textContent = '目录'; toc.append(title);
@@ -28,7 +58,7 @@
     const first = article.querySelector('h1');
     if (first) first.after(toc); else article.prepend(toc);
   }
-  async function printMarkdown(title, markdown, columns = 1) {
+  async function printMarkdown(title, markdown, columns = 1, render = JournalMarkdown.render) {
     active?.close(); active?.remove();
     const preview = document.createElement('dialog'); active = preview;
     preview.className = 'pdf-preview-dialog';
@@ -43,7 +73,7 @@
     const katex = new URL('./vendor/katex/katex.min.css', location.href).href;
     const prism = new URL('./vendor/prism/prism.min.js', location.href).href;
     const ready = new Promise(resolve => { frame.onload = resolve; });
-    frame.srcdoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + esc(name.value) + '</title><link rel="stylesheet" href="' + esc(katex) + '"><link rel="stylesheet" href="' + esc(css) + '"><script src="' + esc(prism) + '"></script></head><body class="' + (Number(columns) === 2 ? 'two-columns' : '') + '"><article>' + JournalMarkdown.render(markdown) + '</article></body></html>';
+    frame.srcdoc = '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>' + esc(name.value) + '</title><link rel="stylesheet" href="' + esc(katex) + '"><link rel="stylesheet" href="' + esc(css) + '"><script src="' + esc(prism) + '"></script></head><body class="' + (Number(columns) === 2 ? 'two-columns' : '') + '"><article>' + render(markdown) + '</article></body></html>';
     preview.append(frame); document.body.append(preview); preview.showModal();
     const direct = document.createElement('button'); direct.type = 'button'; direct.textContent = '直接下载 PDF'; direct.disabled = true;
     confirm.before(direct);
@@ -81,5 +111,5 @@
     if (active !== preview) return;
     preview.querySelector('.pdf-loading').hidden = true; confirm.disabled = false; direct.disabled = false;
   }
-  window.JournalPrint = { printMarkdown, prepareDocument };
+  window.JournalPrint = { printMarkdown, prepareDocument, renderProblems, renderSolution };
 })();

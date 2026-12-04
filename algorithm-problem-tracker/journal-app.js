@@ -509,7 +509,9 @@
   $('export').onclick = () => download(C.exportMarkdown(lightingData(filters()), filters(), $('export-mode').value), `${$('collection').value || '刷题记录'}-${C.today()}.md`);
   $('export-pdf').onclick = () => {
     const mode = $('export-mode').value === 'outline' ? 'full' : $('export-mode').value;
-    JournalPrint.printMarkdown($('collection').value || '刷题记录', C.exportMarkdown(lightingData(filters()), filters(), mode), $('pdf-columns').value);
+    const title = $('collection').value || '刷题记录';
+    const selected = C.select(lightingData(filters()), filters());
+    JournalPrint.printMarkdown(title, '', $('pdf-columns').value, () => JournalPrint.renderProblems(title, selected, mode === 'history'));
     message('已打开打印预览：选择“另存为 PDF”或打印机；A4、缩放 100%，关闭页眉和页脚更紧凑。PDF 默认包含完整题解。');
   };
   filterFields.forEach(k => $(k).addEventListener(k === 'query' ? 'input' : 'change', render));
